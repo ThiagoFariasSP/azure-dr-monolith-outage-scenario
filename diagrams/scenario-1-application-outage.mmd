@@ -1,0 +1,20 @@
+flowchart TD
+    A[Alert detected<br/>Application unavailable] --> B{Is this a regional outage?}
+    B -- Yes --> C[Initiate traffic failover<br/>Secondary region]
+    C --> D[Validate application health<br/>Secondary region]
+    B -- No --> E{Recent deployment?}
+    E -- Yes --> F[Rollback last deployment]
+    F --> G[Recheck application health]
+    E -- No --> H{Compute layer healthy?}
+    H -- No --> I[Restart or scale compute]
+    I --> G
+    H -- Yes --> J{Data layer healthy?}
+    J -- No --> K[Failover database<br/>Promote replica]
+    K --> G
+    J -- Yes --> L{Dependency failure?}
+    L -- Yes --> M[Bypass or degrade dependency<br/>Circuit breaker / fallback]
+    M --> G
+    L -- No --> N[Investigate unknown failure]
+    G --> O[Application stabilized]
+    O --> P[Post-incident review]
+    P --> Q[Define prevention actions]
